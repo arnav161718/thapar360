@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thapar 360</title>
+  <style>
+    :root {
+      --bg-color: #f5f7fa;
+      --text-color: #1c1c1c;
+      --card-bg: #ffffff;
+      --accent-color: #1a73e8;
+      --shadow: rgba(0, 0, 0, 0.1);
+    }
+
+    [data-theme="dark"] {
+      --bg-color: #1b1b1b;
+      --text-color: #f1f1f1;
+      --card-bg: #2a2a2a;
+      --accent-color: #4e9eff;
+      --shadow: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 0;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    header {
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      color: var(--accent-color);
+      margin: 0;
+    }
+
+    header p {
+      font-size: 1.1rem;
+      margin-top: 0.5rem;
+      opacity: 0.8;
+    }
+
+    .top-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 1rem;
+    }
+
+    .btn {
+      background: var(--accent-color);
+      border: none;
+      color: white;
+      padding: 0.6rem 1rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+
+    .btn:hover { opacity: 0.9; }
+
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      padding: 2rem;
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border-radius: 16px;
+      box-shadow: 0 4px 15px var(--shadow);
+      padding: 1.5rem;
+      transition: transform 0.2s, box-shadow 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 8px 20px var(--shadow);
+    }
+
+    .card h3 {
+      margin-top: 0;
+      color: var(--accent-color);
+      text-align: center;
+    }
+
+    .settings-panel {
+      position: fixed;
+      right: 1rem;
+      top: 4rem;
+      background: var(--card-bg);
+      box-shadow: 0 4px 15px var(--shadow);
+      border-radius: 16px;
+      padding: 1rem;
+      width: 200px;
+      display: none;
+      z-index: 10;
+    }
+
+    .settings-panel label {
+      display: block;
+      margin: 0.5rem 0;
+      cursor: pointer;
+    }
+
+    .day-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 1rem;
+    }
+
+    .day-btn {
+      background-color: var(--accent-color);
+      border: none;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+
+    table {
+      width: 85%;
+      margin: 1rem auto;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+
+    th {
+      background-color: var(--accent-color);
+      color: white;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      opacity: 0.7;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+
+<body data-theme="light">
+
+<div class="top-buttons">
+  <button class="btn" onclick="toggleTheme()">Toggle Mode</button>
+  <button class="btn" onclick="toggleFocusMode()">Focus Mode</button>
+  <button class="btn" onclick="toggleSettings()">Customize</button>
+</div>
+
+<header>
+  <h1>Thapar 360</h1>
+  <p>Stay organized, informed, and connected — your 360° campus dashboard.</p>
+</header>
+
+<div class="settings-panel" id="settingsPanel">
+  <h4>Customize Widgets</h4>
+  <label><input type="checkbox" checked id="classCard" onchange="toggleWidget('class')"> Class Schedule</label>
+  <label><input type="checkbox" checked id="eventCard" onchange="toggleWidget('event')"> Events</label>
+  <label><input type="checkbox" checked id="messCard" onchange="toggleWidget('mess')"> Mess Menu</label>
+  <label><input type="checkbox" checked id="notifCard" onchange="toggleWidget('notif')"> Notifications</label>
+</div>
+
+<div class="container">
+
+<!-- CLASS CARD -->
+<div class="card academic" id="class">
+  <h3>Class Timetable</h3>
+  <p>Select your Day and Group</p>
+
+  <div style="text-align:center;">
+    <select id="daySelect" onchange="showTimetable()">
+      <option value="">Select Day</option>
+      <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+      <option>Thursday</option><option>Friday</option>
+    </select>
+
+    <select id="groupSelect" onchange="showTimetable()">
+      <option value="">Select Group</option>
+      <option>1P11</option><option>1P12</option><option>1P21</option><option>1P22</option>
+    </select>
+  </div>
+
+  <div id="timetableOutput" style="margin-top:1rem; text-align:center;">
+    <p><i>Select day & group</i></p>
+  </div>
+</div>
+
+<!-- MESS CARD -->
+<div class="card non-academic" id="mess">
+  <h3>Mess Menu</h3>
+  <div class="day-buttons">
+    <button class="day-btn" onclick="showMenu('Mon')">Mon</button>
+    <button class="day-btn" onclick="showMenu('Tue')">Tue</button>
+    <button class="day-btn" onclick="showMenu('Wed')">Wed</button>
+    <button class="day-btn" onclick="showMenu('Thu')">Thu</button>
+    <button class="day-btn" onclick="showMenu('Fri')">Fri</button>
+    <button class="day-btn" onclick="showMenu('Sat')">Sat</button>
+    <button class="day-btn" onclick="showMenu('Sun')">Sun</button>
+  </div>
+
+  <div id="menuOutput" style="margin-top:1rem; text-align:center;">
+    <p><i>Select a day</i></p>
+  </div>
+</div>
+
+<!-- EVENTS -->
+<div class="card non-academic" id="event">
+  <h3>Events & Activities</h3>
+  <p style="opacity:0.6;"><i>No upcoming events.</i></p>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="card academic" id="notif">
+  <h3>Academic Notifications</h3>
+  <p style="opacity:0.6;"><i>No notifications.</i></p>
+</div>
+
+</div>
+
+<footer>
+  <p> Designed by Codecarfters</p>
+</footer>
+
+
+<script>
+
+const timetableData = {
+  Monday: {
+    "1P11": ["no class", "Chemistry (L)", "EEE (L)", "PPS (L)", "Calculus (L)", "no class", "no class"],
+    "1P12": ["no class", "Chemistry (L)", "EEE (L)", "PPS (L)", "Calculus (L)", "Calculus(t)", "no class"],
+    "1P21": ["no class", "Physics(L)", "Prof Com(L)", "Engg. drawing(T)", "Engg. drawing(T)", "no class", "no class"],
+    "1P22": ["no class", "Physics(L)", "Prof Com(L)", "Prof Com(lab)", "Prof Com(lab)", "Engg. drawing(lab)", "Engg. drawing(lab)"]
+  },
+  Tuesday: {
+    "1P11": ["no class", "Calculus(L)", "EE(L)", "PPS(L)", "EE(L)", "EEE(lab)", "EEE(lab)"],
+    "1P12": ["no class", "Calculus(L)", "EE(L)", "PPS(L)", "EE(L)", "Chemistry(lab)", "Chemistry(lab)"],
+    "1P21": ["no class", "Engg. drawing(L)", "Prof Com(lab)", "Prof Com(L)", "Engg. drawing(T)", "Engg. drawing(T)", "no class"],
+    "1P22": ["no class", "Engg. drawing(L)", "Man Pro(WS)", "Man Pro(WS)", "Prof Com(L)", "Physics(T)", "no class"]
+  },
+  Wednesday: {
+    "1P11": ["no class", "no class", "Chemistry(L)", "PPS(lab)", "PPS(lab)", "EEE(L)", "no class"],
+    "1P12": ["no class", "no class", "Chemistry(L)", "no class", "EEE(T)", "EEE(L)", "no class"],
+    "1P21": ["no class", "no class","Diff eq.(L)", "Man Pro(L)", "Physics(L)", "Physics(lab)", "Physics(lab)"],
+    "1P22": ["no class", "no class","Diff eq.(L)", "Man Pro(L)", "Physics(L)","no class", "no class" ]
+  },
+  Thursday: {
+    "1P11": ["no class", "EEE(L)","Chemistry(L)", "Calculus(L)", "Calculus(T)","PPS(L)","no class"],
+    "1P12": ["no class", "EEE(L)","Chemistry(L)", "Calculus(L)", "no class", "PPS(L)","no class"],
+    "1P21": ["no class","Diff eq.(L)", "Man Pro(L)", "Engg. Drawing(L)", "Physics(L)","no class", "no class"],
+    "1P22": ["no class","Diff eq.(L)", "Man Pro(L)", "Engg. Drawing(L)", "Physics(L)","Physics(lab)", "Physics(lab)"]
+  },
+  Friday: {
+    "1P11": ["no class", "EEE(T)", "Chemisty(lab)", "Chemistry(lab)","no class","no class", "no class"],
+    "1P12": ["no class", "PPS(lab)", "PPS(lab)", "EEE(lab)","EEE(lab)", "no class", "no class"],
+    "1P21": ["Diff. Eq.(L)", "Physics(T)", "Diff. Eq.(T)", "Man Pro(WS)", "Man Pro(WS)", "no class", "no class"],
+    "1P22": ["Diff. Eq.(L)", "Engg. Drawing(T)", "Engg. Drawing(T)", "Diff. Eq(T)","no class", "no class", "no class"]
+  }
+};
+
+function showTimetable() {
+  const day = document.getElementById("daySelect").value;
+  const group = document.getElementById("groupSelect").value;
+  const output = document.getElementById("timetableOutput");
+
+  if (!day || !group) {
+    output.innerHTML = "<p><i>Please select both day and group.</i></p>";
+    return;
+  }
+
+  const data = timetableData[day]?.[group];
+  if (data) {
+    let rows = data.map(
+      (subject, i) => `
+        <tr>
+          <td>${["09:00–09:50","09:50–10:40","10:40–11:30","11:30–12:20","12:20–1:10","2:00-2:50","2:50-3:40"][i]}</td>
+          <td>${subject}</td>
+        </tr>`
+    ).join("");
+
+    output.innerHTML = `
+      <h4>${day} - ${group}</h4>
+      <table>
+        <tr><th>Time</th><th>Subject</th></tr>${rows}
+      </table>`;
+  } else {
+    output.innerHTML = "<p><i>No timetable data.</i></p>";
+  }
+}
+
+
+/* MESS MENU */
+const messMenu = {
+Mon:{
+B:[ "Oats","Paneer Paratha","Hot/Cold Milk","Brown/Maida Bread","Mix Jam","Butter","Green Chutney","Boiled Egg & Bhurji" ],
+L:[ "Rajma Masala","Plain Rice","Chapati","Masala Onion Salad","Boondi Raita" ],
+D:[ "Pasta/Manchurian","White Rice","Chapati","Rice Kheer","Salad" ]
+},
+Tue:{
+B:[ "Sweet Corn","Methi Pyaz Paratha","Hot/Cold Milk","Brown/Maida Bread","Mix Jam","Butter","Curd","Boiled Egg & Bhurji" ],
+L:[ "Black Chana Masala","Jeera Rice","Aloo Gobhi","Green Salad","Cucumber Raita" ],
+D:[ "Green Moong Dal","Masala Rice","Chapati","Seviyan Kheer","Salad" ]
+},
+Wed:{
+B:[ "Mix Veg Paratha","Hot/Cold Milk","Brown/Maida Bread","Mix Jam","Butter","Curd","Boiled Egg & Bhurji","Cut Fruits" ],
+L:[ "Paneer Do Pyaza","Jeera Rice","Chapati","Kachumber Salad","Mix Raita" ],
+D:[ "Mix Dal","Plain Rice","Chapati","Ice Cream/Besan Burfi","Green Salad" ]
+},
+Thu:{
+B:[ "Mix Veg + Aloo Bhaji Paratha","Hot/Cold Milk","Brown/Maida Bread","Mix Jam","Butter","Curd","Boiled Egg & Bhurji","Cut Fruits" ],
+L:[ "Kadai Paneer","Plain Rice","Black Chana Chaat","Curd","Chapati" ],
+D:[ "Dal Tadka Curry","Veg Malai Kofta","Laccha Paratha","Gulab Jamun","Salad" ]
+},
+Fri:{
+B:[ "Veg Coleslaw Sandwich","Aloo Pyaz Paratha","Hot/Cold Milk","Brown/Maida Bread","Mix Jam","Butter","Curd" ],
+L:[ "Paav Poori","Veg Biryani / White Rice","Green Salad","Orange Tang","Raita" ],
+D:[ "Black Masoor Dal","Jeera Rice","Chapati","Motichoor Laddu/Brownie","Salad" ]
+},
+Sat:{
+B:[ "Sweet Daliya","Gobhi Paratha","Hot/Cold Milk","Brown Atta Bread","Mix Jam","Butter","Curd","Boiled Egg & Bhurji" ],
+L:[ "Chana Dal Tadka","Plain Rice","Mix Veg","Green Salad","Cucumber Raita" ],
+D:[ "Yellow Moong Dal Tadka","Plain Rice","Chapati","Suji Halwa / Rice Kheer","Salad" ]
+},
+Sun:{
+B:[ "Idli/Uttapam + Sambhar/Coconut Chutney","Hot/Cold Milk","Brown Atta Bread","Mix Jam","Butter","Boiled Egg & Bhurji" ],
+L:[ "Punjabi Chole","Kesari Bhaat","Chapati","Sirka Onion","Jeera Raita" ],
+D:[ "Dal Makhani","Plain Rice","Chapati","Jalebi","Salad" ]
+}
+};
+
+
+function showMenu(day) {
+  const m = messMenu[day];
+
+  function list(arr){
+    return "<ul style='text-align:left;margin:0;padding-left:18px;'>" +
+      arr.map(i=>`<li>${i}</li>`).join("") + "</ul>";
+  }
+
+  document.getElementById("menuOutput").innerHTML = `
+    <h4>${day} Menu</h4>
+    <table>
+      <tr><th>Meal</th><th>Items</th></tr>
+      <tr><td>Breakfast</td><td>${list(m.B)}</td></tr>
+      <tr><td>Lunch</td><td>${list(m.L)}</td></tr>
+      <tr><td>Dinner</td><td>${list(m.D)}</td></tr>
+    </table>
+  `;
+}
+
+
+
+function toggleTheme(){
+  document.body.setAttribute("data-theme",
+  document.body.getAttribute("data-theme")==="dark"?"light":"dark");
+}
+function toggleFocusMode(){
+  document.querySelectorAll(".non-academic").forEach(card =>
+    card.style.display = card.style.display === "none" ? "block" : "none"
+  );
+}
+function toggleSettings(){
+  const panel=document.getElementById("settingsPanel");
+  panel.style.display = panel.style.display==="block" ? "none" : "block";
+}
+function toggleWidget(widgetId){
+  const card=document.getElementById(widgetId);
+  const checkbox=document.getElementById(widgetId+"Card");
+  card.style.display = checkbox.checked ? "block" : "none";
+}
+</script>
+
+</body>
+</html>
